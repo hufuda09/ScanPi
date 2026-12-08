@@ -39,7 +39,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PhotoPickerImportUiTest {
 
-    private val app = "io.github.alexeygrigorev.openscan"
+    private val app = "io.github.hufuda09.scanpi"
 
     // The system photo picker ships under either package depending on the
     // image (mainline module vs Google flavor).
