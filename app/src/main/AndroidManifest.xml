@@ -8,12 +8,11 @@
         performs the capture itself, so no CAMERA permission is required.
       - ML Kit text recognition ships with the bundled model, so it is fully
         on-device.
-      - INTERNET backs exactly one optional, OFF-BY-DEFAULT feature: users
-        who tick "Send pictures to our servers so we can use them to improve
-        our application" in Settings allow saved scan pages to be uploaded
-        (fire-and-forget, never queued, never retried; see FeedbackUploader).
-        With the toggle off nothing is ever transmitted and the app works
-        fully offline.
+      - ScanPi: NO network permission at all. INTERNET is explicitly
+        removed (tools:node="remove") so no library can merge it back in;
+        Android then blocks every socket the app process opens, including
+        the developer-share upload, the GitHub update check and any
+        transitive SDK telemetry.
       - Google's transitive libraries (Firebase data transport telemetry
         pulled in by ML Kit) merge ACCESS_NETWORK_STATE into every app that
         uses them. OpenScan explicitly REMOVES it. The only other
@@ -22,7 +21,9 @@
         grants no access to anything.
     -->
 
-    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />

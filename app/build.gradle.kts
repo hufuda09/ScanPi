@@ -27,12 +27,12 @@ android {
         buildConfigField(
             "String",
             "TELEMETRY_UPLOAD_URL",
-            "\"${telemetryConfigValue("OPENSCAN_TELEMETRY_UPLOAD_URL")}\"",
+            "\"\"", // ScanPi: always blank, never read from env/props
         )
         buildConfigField(
             "String",
             "TELEMETRY_TOKEN",
-            "\"${telemetryConfigValue("OPENSCAN_TELEMETRY_UPLOAD_TOKEN")}\"",
+            "\"\"", // ScanPi: always blank, never read from env/props
         )
 
         // OpenCV and the ML Kit OCR pipeline ship x86/x86_64 libs for
