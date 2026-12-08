@@ -1,3 +1,9 @@
+> **ScanPi** — a privacy-hardened fork of [OpenScan](https://github.com/alexeygrigorev/openscan) (Apache-2.0, © Alexey Grigorev).
+> Changes in this fork: the INTERNET permission is removed, the developer-share upload
+> (toggle, queue, debug-archive upload) and the GitHub update check are disabled, any
+> leftover upload queue is purged on launch, and the app id is `io.github.hufuda09.scanpi`.
+> See [docs/PRIVACY.md](docs/PRIVACY.md). Prefer the **foss** APK for zero Google Play services involvement.
+
 <div align="center">
   <img src="docs/assets/generated/hero-source.png" alt="OpenScan — scan documents, get clean PDFs" width="100%" />
 
