@@ -110,13 +110,10 @@ fun SettingsScreen(
     updateMonitor: UpdateMonitor,
     onBack: () -> Unit,
 ) {
-    val enabled by viewModel.feedbackUploadEnabled.collectAsState()
     val keepOriginals by viewModel.keepOriginalsEnabled.collectAsState()
     val developerMode by viewModel.developerModeEnabled.collectAsState()
     val filterDefault by viewModel.filterDefault.collectAsState()
     val autoCapture by viewModel.autoCaptureEnabled.collectAsState()
-    val uploadStats by viewModel.uploadStats.collectAsState()
-    val updateState by updateMonitor.state.collectAsState()
     val context = LocalContext.current
     var filterPickerOpen by remember { mutableStateOf(false) }
 
@@ -152,24 +149,6 @@ fun SettingsScreen(
             )
 
             SettingSwitchRow(
-                title = "Send pictures to our servers so we can use them to improve our application",
-                description = "Off by default. Uploads happen only in the background and are used to " +
-                    "improve document detection.",
-                checked = enabled,
-                onCheckedChange = { viewModel.setFeedbackUploadEnabled(it) },
-                modifier = Modifier.padding(top = 16.dp),
-            )
-
-            // Visible upload status (item 0): queued / uploading / uploaded /
-            // failed, with a manual retry. Paused while the toggle is off.
-            UploadStatusRow(
-                stats = uploadStats,
-                toggleOn = enabled,
-                onRetry = { viewModel.retryUploads() },
-                modifier = Modifier.padding(top = 8.dp),
-            )
-
-            SettingSwitchRow(
                 title = "Auto-capture",
                 description = "Snap a page automatically once detection holds steady. " +
                     "When off, the live outline is only a hint and you capture " +
@@ -190,7 +169,7 @@ fun SettingsScreen(
 
             SettingSwitchRow(
                 title = "Developer mode",
-                description = "Unlocks the debug-archive export and upload: raw photos " +
+                description = "Unlocks the debug-archive export: raw photos " +
                     "plus corner markup as a ZIP for improving detection.",
                 checked = developerMode,
                 onCheckedChange = { viewModel.setDeveloperModeEnabled(it) },
@@ -199,19 +178,14 @@ fun SettingsScreen(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
-            UpdatesGroup(
-                state = updateState,
-                onCheckNow = { updateMonitor.check() },
-                onDownload = {
-                    updateState.available?.let {
-                        ReleaseChecker.openReleaseUrl(context, it.downloadUrl)
-                    }
-                },
-                onNotes = {
-                    updateState.available?.let {
-                        ReleaseChecker.openReleaseUrl(context, it.notesUrl)
-                    }
-                },
+            // ScanPi: no network at all — no uploads, no update check.
+            Text("Privacy", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "ScanPi has no internet permission. Scans, OCR and exports stay on " +
+                    "this device; nothing is uploaded and no update check is made.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }

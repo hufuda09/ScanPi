@@ -18,6 +18,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -76,20 +77,7 @@ class DocumentsRepository(
         )
         val id = dao.insertPage(page)
         dao.touchDocument(documentId, System.currentTimeMillis())
-        // Opt-in telemetry: durable enqueue, best-effort; never blocks or
-        // fails this import. The uploader no-ops unless the toggle is on.
-        feedbackUploader.enqueuePage(
-            pageJpeg = file,
-            detected = detected,
-            autoCorners = autoCorners,
-            refinedCorners = refinedCorners,
-            userCorners = userCorners,
-            imageWidth = imageWidth,
-            imageHeight = imageHeight,
-            filterId = null,
-            pageId = id,
-            documentId = documentId,
-        )
+        // ScanPi: pages are never queued for upload (developer-share removed).
         page.copy(id = id)
     }
 
@@ -139,20 +127,7 @@ class DocumentsRepository(
                 runCatching { source.copyTo(files.originalFile(documentId, id), overwrite = false) }
             }
             dao.touchDocument(documentId, System.currentTimeMillis())
-            // Opt-in telemetry: durable enqueue, best-effort; never blocks or
-            // fails this import. The uploader no-ops unless the toggle is on.
-            feedbackUploader.enqueuePage(
-                pageJpeg = file,
-                detected = detected,
-                autoCorners = autoCorners,
-                refinedCorners = refinedCorners,
-                userCorners = userCorners,
-                imageWidth = imageWidth,
-                imageHeight = imageHeight,
-                filterId = null,
-                pageId = id,
-                documentId = documentId,
-            )
+            // ScanPi: pages are never queued for upload (developer-share removed).
             page.copy(id = id)
         }
 
@@ -203,6 +178,15 @@ class DocumentsRepository(
     /** Flushes due uploads (app start, toggle re-enabled). */
     fun flushUploads() {
         feedbackUploader.drain()
+    }
+
+    /**
+     * ScanPi: wipes every row of the developer-share upload queue (including
+     * pages queued by older OpenScan builds while the toggle was off), so
+     * nothing can ever be uploaded retroactively.
+     */
+    suspend fun purgeUploadQueue() = withContext(Dispatchers.IO) {
+        dao.observeUploads().first().forEach { dao.deleteUpload(it.id) }
     }
 
     suspend fun renameDocument(id: Long, title: String) {

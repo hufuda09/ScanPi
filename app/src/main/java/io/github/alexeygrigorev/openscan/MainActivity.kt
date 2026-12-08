@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -24,6 +25,7 @@ import io.github.alexeygrigorev.openscan.ui.EditViewModel
 import io.github.alexeygrigorev.openscan.ui.SettingsScreen
 import io.github.alexeygrigorev.openscan.ui.SettingsViewModel
 import io.github.alexeygrigorev.openscan.ui.theme.OpenScanTheme
+import kotlinx.coroutines.launch
 
 object Routes {
     const val DOCUMENTS = "documents"
@@ -53,11 +55,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as OpenScanApp).container
-        // One update check per launch; the banner and the settings screen both
-        // observe the same app-scoped answer.
-        container.updateMonitor.checkAtLaunch()
-        // Flush due developer-share uploads (queued while offline or dead).
-        container.repository.flushUploads()
+        // ScanPi: no update check and no uploads. Instead, purge any upload
+        // queue left behind by an older OpenScan install so it can never be sent.
+        lifecycleScope.launch {
+            runCatching { container.repository.purgeUploadQueue() }
+            runCatching { java.io.File(cacheDir, "upload-queue").deleteRecursively() }
+        }
         setContent {
             OpenScanTheme {
                 OpenScanNavHost(container)

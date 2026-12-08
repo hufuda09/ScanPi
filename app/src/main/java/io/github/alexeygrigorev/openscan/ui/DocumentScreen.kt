@@ -519,14 +519,6 @@ fun DocumentScreen(
                                         },
                                         enabled = !exporting && pages.isNotEmpty(),
                                     )
-                                    DropdownMenuItem(
-                                        text = { Text("Upload debug archive") },
-                                        onClick = {
-                                            menuOpen = false
-                                            viewModel.uploadDebugArchive()
-                                        },
-                                        enabled = !exporting && pages.isNotEmpty(),
-                                    )
                                 }
                                 DropdownMenuItem(
                                     text = { Text("Delete document") },
