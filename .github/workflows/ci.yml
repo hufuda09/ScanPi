@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # ScanPi: allow a manual build from the Actions tab
 
 concurrency:
   group: ci-${{ github.ref }}
